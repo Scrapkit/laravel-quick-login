@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use Scrapkit\QuickLogin\Tests\TestSupport\Admin;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     createRole('admin');
@@ -52,6 +54,28 @@ it('logs in with the configured guard', function () {
 
     expect(Auth::guard('quick')->check())->toBeTrue()
         ->and(Auth::guard('web')->check())->toBeFalse();
+});
+
+it('uses the user model of the configured guard', function () {
+    config()->set('auth.providers.admins', ['driver' => 'eloquent', 'model' => Admin::class]);
+    config()->set('auth.guards.admin', ['driver' => 'session', 'provider' => 'admins']);
+    config()->set('quick-login.guard', 'admin');
+    createUser()->assignRole('admin');
+    $admin = Admin::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password']);
+    $admin->assignRole(Role::create(['name' => 'admin', 'guard_name' => 'admin']));
+
+    $this->post('/quick-login/admin')->assertRedirect('/');
+
+    expect(Auth::guard('admin')->user())->toBeInstanceOf(Admin::class)
+        ->and(Auth::guard('admin')->id())->toBe($admin->id);
+});
+
+it('returns 404 for an excluded role', function () {
+    createUser()->assignRole('admin');
+    config()->set('quick-login.exclude', ['admin']);
+
+    $this->post('/quick-login/admin')->assertNotFound();
+    expect(auth()->check())->toBeFalse();
 });
 
 it('returns 404 for a role that does not exist', function () {

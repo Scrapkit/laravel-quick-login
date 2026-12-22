@@ -1,7 +1,7 @@
 # One-click role-based login buttons for local Laravel development
 
-Speed up local development by logging in with one click. For every role defined
-in your application (via [spatie/laravel-permission](https://github.com/spatie/laravel-permission)),
+Speed up local development by logging in with one click. For every role held
+by at least one user (via [spatie/laravel-permission](https://github.com/spatie/laravel-permission)),
 the package exposes a button on the login page that authenticates you as the
 first user holding that role — no email, no password. Strictly for local
 environments: outside the allowed environments the route is never registered.
@@ -48,7 +48,7 @@ return [
     'guard' => null,
 
     /*
-     * User model queried for role members. null = config('auth.providers.users.model').
+     * User model queried for role members. null = the model of the guard above.
      */
     'user_model' => null,
 
@@ -58,7 +58,7 @@ return [
     'redirect_to' => null,
 
     /*
-     * Role names that must never appear as quick-login buttons.
+     * Role names ruled out of quick login: no button, and their URL returns 404.
      */
     'exclude' => [],
 
@@ -89,7 +89,16 @@ Roles come straight from the database. When the `roles` table has a
 `hierarchy_rank` column (see [scrapkit/laravel-permission-hierarchy](https://github.com/Scrapkit/laravel-permission-hierarchy))
 buttons are ordered by rank, otherwise by name. Posting to a role's URL logs in
 the first user holding that role and redirects to `redirect_to`
-(`fortify.home` by default). Unknown roles and roles without users return 404.
+(`fortify.home` by default). Unknown roles, excluded roles and roles without
+users are never listed, and posting to them returns 404. Roles that share a name
+across guards are listed once.
+
+### No buttons?
+
+- No user holds the role yet: assign it to one, for example in a seeder.
+- The user model does not use spatie's `HasRoles` trait, or the configured
+  `guard` has no Eloquent user model.
+- Spatie's teams feature is enabled: it is not supported.
 
 ### Inertia React component
 
