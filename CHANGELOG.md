@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-The component is copied into your app when published: to get these changes,
+## [2.1.0] - 2026-12-22
+
+The React component is copied into your app when published: to get its changes,
 publish it again with `--tag="quick-login-components" --force`, which overwrites
 your copy.
 
