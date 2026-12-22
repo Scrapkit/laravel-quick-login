@@ -128,6 +128,12 @@ import QuickLogin from '@/components/quick-login';
 <QuickLogin />
 ```
 
+The buttons sit under a "Quick login (dev)" label. Pass `label` to change it:
+
+```tsx
+<QuickLogin label="Accesso rapido (dev)" />
+```
+
 The component renders nothing when the package is disabled or removed, so it
 is safe to keep in the page.
 
@@ -138,13 +144,16 @@ token) posting to a role's URL works. `QuickLogin::roles()` returns the same lis
 as the Inertia prop, and is empty when quick login is disabled:
 
 ```blade
-@if (class_exists(\Scrapkit\QuickLogin\QuickLogin::class))
-    @foreach (\Scrapkit\QuickLogin\QuickLogin::roles() as $role)
-        <form method="POST" action="{{ $role['url'] }}">
-            @csrf
-            <button>{{ $role['name'] }}</button>
-        </form>
-    @endforeach
+@if (class_exists(\Scrapkit\QuickLogin\QuickLogin::class) && $roles = \Scrapkit\QuickLogin\QuickLogin::roles())
+    <div role="group" aria-labelledby="quick-login-label">
+        <p id="quick-login-label">Quick login (dev)</p>
+        @foreach ($roles as $role)
+            <form method="POST" action="{{ $role['url'] }}">
+                @csrf
+                <button>{{ $role['name'] }}</button>
+            </form>
+        @endforeach
+    </div>
 @endif
 ```
 

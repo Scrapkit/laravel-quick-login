@@ -1,4 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 type QuickLoginRole = {
@@ -12,36 +13,60 @@ type QuickLoginProps = {
     };
 };
 
-export default function QuickLogin() {
+export default function QuickLogin({
+    label = 'Quick login (dev)',
+}: {
+    label?: string;
+}) {
     const { quickLogin } = usePage<QuickLoginProps>().props;
+    const labelId = useId();
+    const [pendingRole, setPendingRole] = useState<string | null>(null);
 
     if (!quickLogin || quickLogin.roles.length === 0) {
         return null;
     }
 
+    const logInAs = (role: QuickLoginRole) =>
+        router.post(
+            role.url,
+            {},
+            {
+                onStart: () => setPendingRole(role.name),
+                onFinish: () => setPendingRole(null),
+            },
+        );
+
     return (
-        <div className="grid gap-4">
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                        Accesso rapido (dev)
-                    </span>
-                </div>
+        <div
+            role="group"
+            aria-labelledby={labelId}
+            className="grid grid-cols-1 gap-4"
+        >
+            <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+                <span id={labelId}>{label}</span>
             </div>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 {quickLogin.roles.map((role) => (
                     <Button
                         key={role.name}
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => router.post(role.url)}
+                        title={role.name}
+                        disabled={pendingRole !== null}
+                        aria-busy={pendingRole === role.name}
+                        onClick={() => logInAs(role)}
                         data-test={`quick-login-${role.name}`}
                     >
-                        {role.name}
+                        <span
+                            className={
+                                pendingRole === role.name
+                                    ? 'animate-pulse truncate'
+                                    : 'truncate'
+                            }
+                        >
+                            {role.name}
+                        </span>
                     </Button>
                 ))}
             </div>
