@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The component is copied into your app when published: to get these changes,
+publish it again with `--tag="quick-login-components" --force`, which overwrites
+your copy.
+
+### Added
+
+- `label` prop on the React component.
+
+### Changed
+
+- The React component's label defaults to "Quick login (dev)" instead of the
+  Italian "Accesso rapido (dev)".
+
 ### Fixed
 
 - With `guard` left null, a page behind another guard, such as `auth:admin`,
@@ -14,6 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returned 404 or logged you in as an unrelated user. Quick login now always uses
   the application's default guard. If your own middleware changes the default
   guard, set `quick-login.guard` there too.
+- Double-clicking a button in the React component sent two logins, and the
+  second could lose the page you were sent to log in from. Buttons are now
+  disabled while a login is running.
+- A long role name made the login page scroll sideways. It is now truncated.
+- Screen readers announced the buttons with nothing tying them to quick login.
+  They are now a labelled group, in the README's Blade example too.
+- The label showed a mismatched background when placed on a dark-mode card.
 
 ## [2.0.0] - 2026-12-22
 
