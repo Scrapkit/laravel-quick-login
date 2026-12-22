@@ -48,8 +48,9 @@ return [
     'environments' => ['local'],
 
     /*
-     * Auth guard used to log the user in. null = default guard. Its provider's
-     * model is the one queried for role members.
+     * Auth guard used to log the user in. null = the application's default
+     * guard, whatever guard the current page uses. Its provider's model is the
+     * one queried for role members.
      */
     'guard' => null,
 
@@ -96,6 +97,11 @@ sent to log in from, if any, otherwise to `redirect_to` (`fortify.home` by
 default). Unknown roles, excluded roles and roles without
 users are never listed, and posting to them returns 404. Roles that share a name
 across guards are listed once.
+
+Every page offers the same roles: those of the configured `guard`, or of the
+application's default guard. An `auth:admin` page does not switch quick login to
+the `admin` guard. If your own middleware changes the default guard, set
+`quick-login.guard` there too.
 
 ### No buttons?
 

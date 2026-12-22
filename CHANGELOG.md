@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With `guard` left null, a page behind another guard, such as `auth:admin`,
+  listed that guard's roles, but their URLs logged into the default guard: they
+  returned 404 or logged you in as an unrelated user. Quick login now always uses
+  the application's default guard. If your own middleware changes the default
+  guard, set `quick-login.guard` there too.
+
 ## [2.0.0] - 2026-12-22
 
 Listing and login now share one definition of a quick-login role, so every

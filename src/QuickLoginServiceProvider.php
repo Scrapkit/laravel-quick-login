@@ -24,6 +24,9 @@ class QuickLoginServiceProvider extends PackageServiceProvider
             ], 'quick-login-components');
         }
 
+        // Once every provider has booted, as any of them may set the default.
+        $this->app->booted(fn () => LoginTarget::rememberDefaultGuard());
+
         if (! QuickLogin::enabled() || ! class_exists(Inertia::class)) {
             return;
         }

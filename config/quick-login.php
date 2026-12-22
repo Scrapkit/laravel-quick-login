@@ -15,8 +15,9 @@ return [
     'environments' => ['local'],
 
     /*
-     * Auth guard used to log the user in. null = default guard. Its provider's
-     * model is the one queried for role members.
+     * Auth guard used to log the user in. null = the application's default
+     * guard, whatever guard the current page uses. Its provider's model is the
+     * one queried for role members.
      */
     'guard' => null,
 
