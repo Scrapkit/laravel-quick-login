@@ -40,3 +40,11 @@ function createRole(string $name, ?int $rank = null): Role
 
     return $role;
 }
+
+function createHeldRole(string $name, ?int $rank = null): Role
+{
+    $role = createRole($name, $rank);
+    createUser()->assignRole($role);
+
+    return $role;
+}

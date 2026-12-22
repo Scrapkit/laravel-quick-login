@@ -20,7 +20,7 @@ return [
     'guard' => null,
 
     /*
-     * User model queried for role members. null = config('auth.providers.users.model').
+     * User model queried for role members. null = the model of the guard above.
      */
     'user_model' => null,
 
@@ -30,7 +30,7 @@ return [
     'redirect_to' => null,
 
     /*
-     * Role names that must never appear as quick-login buttons.
+     * Role names ruled out of quick login: no button, and their URL returns 404.
      */
     'exclude' => [],
 

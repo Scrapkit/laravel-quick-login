@@ -5,6 +5,27 @@ All notable changes to `laravel-quick-login` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Next release: 2.0.0. Listing and login now share one definition of a quick-login
+role, so every button logs you in.
+
+### Changed
+
+- **Breaking:** roles held by no user are no longer listed.
+- **Breaking:** roles in `exclude` can no longer be logged into; their URL
+  returns 404. Previously only the button was hidden.
+- **Breaking:** when `user_model` is null, the user model comes from the
+  configured guard's provider instead of always from the `users` provider.
+- **Breaking:** `QuickLogin::userModel()` returns null when the guard's provider
+  has no model.
+- Unknown, excluded and unheld roles share one 404 message.
+
+### Fixed
+
+- A role name defined for several guards was listed once per guard, and logging
+  in with it could return 404.
+
 ## [1.0.0] - 2026-07-25
 
 First stable release. No code changes from 0.1.0: the public API has been

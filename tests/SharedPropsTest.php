@@ -3,7 +3,7 @@
 use Inertia\Inertia;
 
 it('lazily shares the quick login roles with inertia', function () {
-    createRole('admin');
+    createHeldRole('admin');
 
     $shared = Inertia::getShared('quickLogin');
 
