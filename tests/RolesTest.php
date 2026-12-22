@@ -81,7 +81,7 @@ it('ignores roles assigned to another kind of model', function () {
 
 it('offers nothing when the user model does not have roles', function () {
     createHeldRole('admin');
-    config()->set('quick-login.user_model', PlainUser::class);
+    config()->set('auth.providers.users.model', PlainUser::class);
 
     expect(QuickLogin::roles())->toBe([]);
     $this->post('/quick-login/admin')->assertNotFound();
@@ -94,5 +94,34 @@ it('offers nothing when the guard has no user model', function () {
     config()->set('quick-login.guard', 'legacy');
 
     expect(QuickLogin::roles())->toBe([]);
+    $this->post('/quick-login/admin')->assertNotFound();
+});
+
+it('offers nothing when the guard does not exist', function () {
+    createHeldRole('admin');
+    config()->set('quick-login.guard', 'missing');
+
+    expect(QuickLogin::roles())->toBe([])
+        ->and(QuickLogin::userModel())->toBeNull();
+    $this->post('/quick-login/admin')->assertNotFound();
+});
+
+it('offers nothing when the guard cannot log a user in', function () {
+    createHeldRole('admin');
+    config()->set('auth.guards.api', ['driver' => 'token', 'provider' => 'users']);
+    config()->set('quick-login.guard', 'api');
+
+    expect(QuickLogin::roles())->toBe([])
+        ->and(QuickLogin::userModel())->toBeNull();
+    $this->post('/quick-login/admin')->assertNotFound();
+});
+
+it('offers nothing when the driver of the guard is not installed', function () {
+    createHeldRole('admin');
+    config()->set('auth.guards.api', ['driver' => 'missing', 'provider' => 'users']);
+    config()->set('quick-login.guard', 'api');
+
+    expect(QuickLogin::roles())->toBe([])
+        ->and(QuickLogin::userModel())->toBeNull();
     $this->post('/quick-login/admin')->assertNotFound();
 });

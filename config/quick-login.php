@@ -15,14 +15,10 @@ return [
     'environments' => ['local'],
 
     /*
-     * Auth guard used to log the user in. null = default guard.
+     * Auth guard used to log the user in. null = default guard. Its provider's
+     * model is the one queried for role members.
      */
     'guard' => null,
-
-    /*
-     * User model queried for role members. null = the model of the guard above.
-     */
-    'user_model' => null,
 
     /*
      * Where to redirect after a quick login. null = config('fortify.home') ?? '/'.
