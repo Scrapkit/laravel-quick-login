@@ -12,6 +12,14 @@ it('orders roles by hierarchy rank when the column exists', function () {
         ->toBe(['superAdmin', 'amministratore', 'operatore']);
 });
 
+it('orders roles by the rank column of the permission-hierarchy config', function () {
+    config()->set('permission-hierarchy.column', 'id');
+    createHeldRole('second', rank: 1);
+    createHeldRole('first', rank: 0);
+
+    expect(array_column(QuickLogin::roles(), 'name'))->toBe(['second', 'first']);
+});
+
 it('orders a role shared across guards by its best held rank', function () {
     config()->set('auth.guards.api', ['driver' => 'session', 'provider' => 'users']);
     createHeldRole('admin', rank: 5);

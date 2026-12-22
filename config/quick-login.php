@@ -21,7 +21,8 @@ return [
     'guard' => null,
 
     /*
-     * Where to redirect after a quick login. null = config('fortify.home') ?? '/'.
+     * Where to redirect after a quick login, unless the user was sent to log in
+     * from another page. null = config('fortify.home') ?? '/'.
      */
     'redirect_to' => null,
 

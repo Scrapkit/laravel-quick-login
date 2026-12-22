@@ -28,6 +28,14 @@ it('redirects to the configured redirect_to', function () {
     $this->post('/quick-login/admin')->assertRedirect('/dashboard');
 });
 
+it('prefers the intended url over redirect_to', function () {
+    config()->set('quick-login.redirect_to', '/dashboard');
+    createUser()->assignRole('admin');
+
+    $this->withSession(['url.intended' => '/reports'])
+        ->post('/quick-login/admin')->assertRedirect('/reports');
+});
+
 it('falls back to the fortify home when configured', function () {
     config()->set('fortify.home', '/home');
     createUser()->assignRole('admin');
