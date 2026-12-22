@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 final class QuickLogin
@@ -22,13 +23,21 @@ final class QuickLogin
     }
 
     /**
-     * The quick-login roles, best ranked first.
+     * The quick-login roles, best ranked first. Empty when quick login is
+     * disabled or its route is not registered.
      *
      * @return list<array{name: string, url: string}>
      */
     public static function roles(): array
     {
-        $target = LoginTarget::resolve();
+        $routeName = config('quick-login.route.name', 'quick-login.store');
+
+        // Routes cached while quick login was disabled do not include it.
+        if (! Route::has($routeName)) {
+            return [];
+        }
+
+        $target = self::target();
         $assignments = $target === null ? null : self::assignments($target);
 
         if ($assignments === null) {
@@ -54,20 +63,20 @@ final class QuickLogin
             ->values()
             ->map(fn (string $name): array => [
                 'name' => $name,
-                'url' => route(config('quick-login.route.name', 'quick-login.store'), ['role' => $name]),
+                'url' => route($routeName, ['role' => $name]),
             ])
             ->all();
     }
 
     /**
-     * Log in as the representative user of a quick-login role. False when the
-     * name is not a quick-login role.
+     * Log in as the representative user of a quick-login role. False when
+     * quick login is disabled or the name is not a quick-login role.
      *
      * @internal
      */
     public static function loginAs(string $role): bool
     {
-        $target = LoginTarget::resolve();
+        $target = self::target();
         $assignments = $target === null ? null : self::assignments($target);
 
         if ($target === null || $assignments === null) {
@@ -108,6 +117,15 @@ final class QuickLogin
     public static function redirectTo(): string
     {
         return config('quick-login.redirect_to') ?? config('fortify.home') ?? '/';
+    }
+
+    /**
+     * The login target, or null when quick login is disabled or the target
+     * cannot work: the gate shared by listing and login.
+     */
+    private static function target(): ?LoginTarget
+    {
+        return self::enabled() ? LoginTarget::resolve() : null;
     }
 
     /**
