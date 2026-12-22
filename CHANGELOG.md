@@ -22,6 +22,11 @@ your copy.
 
 ### Fixed
 
+- With `guard` left null, a page behind another guard, such as `auth:admin`,
+  listed that guard's roles, but their URLs logged into the default guard: they
+  returned 404 or logged you in as an unrelated user. Quick login now always uses
+  the application's default guard. If your own middleware changes the default
+  guard, set `quick-login.guard` there too.
 - Double-clicking a button in the React component sent two logins, and the
   second could lose the page you were sent to log in from. Buttons are now
   disabled while a login is running.

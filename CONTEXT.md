@@ -17,5 +17,5 @@ The user a quick-login role logs you in as: the first user of the login target w
 _Avoid_: Default user, test user
 
 **Login target**:
-The guard being logged into, together with the kind of user that guard authenticates.
+The guard being logged into, together with the kind of user that guard authenticates. It does not depend on the page the roles are offered on.
 _Avoid_: Auth config
