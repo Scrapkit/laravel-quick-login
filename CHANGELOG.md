@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Next release: 2.0.0. Listing and login now share one definition of a quick-login
-role, so every button logs you in.
+## [2.0.0] - 2026-12-22
+
+Listing and login now share one definition of a quick-login role, so every
+button logs you in.
 
 ### Changed
 
