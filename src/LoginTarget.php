@@ -3,9 +3,9 @@
 namespace Scrapkit\QuickLogin;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
 /**
@@ -42,9 +42,9 @@ final readonly class LoginTarget
         }
 
         try {
-            $guard = Auth::guard($name);
-            // @phpstan-ignore catch.neverThrown (the facade does not declare it, but an undefined guard driver throws)
+            $guard = app(Factory::class)->guard($name);
         } catch (InvalidArgumentException) {
+            // The guard's driver is not defined.
             return null;
         }
 
