@@ -125,3 +125,10 @@ it('offers nothing when the driver of the guard is not installed', function () {
         ->and(QuickLogin::userModel())->toBeNull();
     $this->post('/quick-login/admin')->assertNotFound();
 });
+
+it('offers nothing when disabled after boot', function () {
+    createHeldRole('admin');
+    config()->set('quick-login.enabled', false);
+
+    expect(QuickLogin::roles())->toBe([]);
+});

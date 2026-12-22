@@ -30,6 +30,9 @@ role, so every button logs you in.
 
 ### Fixed
 
+- `QuickLogin::roles()` threw when quick login was disabled, and so did every
+  Inertia page when routes had been cached while it was. It now returns an empty
+  list whenever quick login cannot be used.
 - A `user_model` that the guard does not authenticate logged you in, then made
   the next request run as an unrelated user with the same id.
 - A role name defined for several guards was listed once per guard, and logging

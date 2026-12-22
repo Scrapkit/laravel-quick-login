@@ -14,6 +14,19 @@ it('does not share quick login data with inertia when disabled', function () {
     expect(Inertia::getShared('quickLogin'))->toBeNull();
 });
 
+it('offers nothing when disabled', function () {
+    createHeldRole('admin');
+
+    expect(QuickLogin::roles())->toBe([]);
+});
+
+it('offers nothing when enabled after the routes were registered without it', function () {
+    createHeldRole('admin');
+    config()->set('quick-login.enabled', true);
+
+    expect(QuickLogin::roles())->toBe([]);
+});
+
 it('stays disabled when enabled is explicitly false even in an allowed environment', function () {
     config()->set('quick-login.enabled', false);
     config()->set('quick-login.environments', ['testing']);

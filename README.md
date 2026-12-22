@@ -91,6 +91,8 @@ across guards are listed once.
 
 ### No buttons?
 
+- Quick login is disabled, or routes were cached while it was: run
+  `php artisan route:clear`.
 - No user holds the role yet: assign it to one, for example in a seeder.
 - The user model does not use spatie's `HasRoles` trait.
 - The configured `guard` does not exist, cannot log a user in (token guards, for
@@ -124,7 +126,22 @@ is safe to keep in the page.
 ### Other stacks
 
 The package backend is frontend-agnostic: any `<form method="POST">` (with CSRF
-token) posting to `route('quick-login.store', ['role' => $name])` works.
+token) posting to a role's URL works. `QuickLogin::roles()` returns the same list
+as the Inertia prop, and is empty when quick login is disabled:
+
+```blade
+@if (class_exists(\Scrapkit\QuickLogin\QuickLogin::class))
+    @foreach (\Scrapkit\QuickLogin\QuickLogin::roles() as $role)
+        <form method="POST" action="{{ $role['url'] }}">
+            @csrf
+            <button>{{ $role['name'] }}</button>
+        </form>
+    @endforeach
+@endif
+```
+
+Keep the `class_exists` check: as a dev dependency, the package is not installed
+in production.
 
 ### Route caching
 
