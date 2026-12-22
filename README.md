@@ -3,8 +3,13 @@
 Speed up local development by logging in with one click. For every role held
 by at least one user (via [spatie/laravel-permission](https://github.com/spatie/laravel-permission)),
 the package exposes a button on the login page that authenticates you as the
-first user holding that role — no email, no password. Strictly for local
-environments: outside the allowed environments the route is never registered.
+first user holding that role — no email, no password. Meant for local
+environments only: elsewhere the route is not registered, unless you force it.
+
+> [!WARNING]
+> `QUICK_LOGIN_ENABLED=true` turns quick login on in **any** environment,
+> production included, letting anyone log in without a password. Leave it unset,
+> and install the package as a dev dependency.
 
 ## Requirements
 
@@ -49,7 +54,8 @@ return [
     'guard' => null,
 
     /*
-     * Where to redirect after a quick login. null = config('fortify.home') ?? '/'.
+     * Where to redirect after a quick login, unless the user was sent to log in
+     * from another page. null = config('fortify.home') ?? '/'.
      */
     'redirect_to' => null,
 
@@ -83,9 +89,11 @@ When enabled, the package registers `POST /quick-login/{role}` and shares a
 
 Roles come straight from the database. When the `roles` table has a
 `hierarchy_rank` column (see [scrapkit/laravel-permission-hierarchy](https://github.com/Scrapkit/laravel-permission-hierarchy))
-buttons are ordered by rank, otherwise by name. Posting to a role's URL logs in
-the first user holding that role and redirects to `redirect_to`
-(`fortify.home` by default). Unknown roles, excluded roles and roles without
+buttons are ordered by rank, otherwise by name. The column name follows the
+`permission-hierarchy.column` config. Posting to a role's URL logs in
+the first user holding that role and redirects to the page they were
+sent to log in from, if any, otherwise to `redirect_to` (`fortify.home` by
+default). Unknown roles, excluded roles and roles without
 users are never listed, and posting to them returns 404. Roles that share a name
 across guards are listed once.
 

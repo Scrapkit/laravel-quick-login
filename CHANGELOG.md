@@ -39,6 +39,7 @@ button logs you in.
   the next request run as an unrelated user with the same id.
 - A role name defined for several guards was listed once per guard, and logging
   in with it could return 404.
+- Logging in with a role whose name contains a slash returned 404.
 
 ## [1.0.0] - 2026-07-25
 

@@ -47,6 +47,13 @@ it('lists only roles that log in successfully', function () {
     }
 });
 
+it('logs in with a role name that needs care in a url', function (string $name) {
+    createHeldRole($name);
+
+    $this->post(QuickLogin::roles()[0]['url'])->assertRedirect('/');
+    expect(auth()->user()->hasRole($name))->toBeTrue();
+})->with(['a/b', 'two words', 'a?b', 'a#b', '100%', 'società']);
+
 it('lists a role once when several users hold it', function () {
     $role = createHeldRole('admin');
     createUser()->assignRole($role);
