@@ -15,14 +15,23 @@ role, so every button logs you in.
 - **Breaking:** roles held by no user are no longer listed.
 - **Breaking:** roles in `exclude` can no longer be logged into; their URL
   returns 404. Previously only the button was hidden.
-- **Breaking:** when `user_model` is null, the user model comes from the
-  configured guard's provider instead of always from the `users` provider.
-- **Breaking:** `QuickLogin::userModel()` returns null when the guard's provider
-  has no model.
+- **Breaking:** the user model always comes from the configured guard's provider,
+  instead of from `user_model` or the `users` provider.
+- **Breaking:** `QuickLogin::userModel()` returns null when the guard does not
+  exist, cannot log a user in, or has no user model. Nothing is listed then.
 - Unknown, excluded and unheld roles share one 404 message.
+
+### Removed
+
+- **Breaking:** the `user_model` config key. A leftover value is ignored: set
+  `guard` to a guard that authenticates that model instead. A custom user
+  provider must declare its `model` in `config/auth.php`. This skips the usual
+  deprecation in a MINOR, because 1.x has no alternative to point to.
 
 ### Fixed
 
+- A `user_model` that the guard does not authenticate logged you in, then made
+  the next request run as an unrelated user with the same id.
 - A role name defined for several guards was listed once per guard, and logging
   in with it could return 404.
 

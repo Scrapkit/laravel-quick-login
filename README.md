@@ -43,14 +43,10 @@ return [
     'environments' => ['local'],
 
     /*
-     * Auth guard used to log the user in. null = default guard.
+     * Auth guard used to log the user in. null = default guard. Its provider's
+     * model is the one queried for role members.
      */
     'guard' => null,
-
-    /*
-     * User model queried for role members. null = the model of the guard above.
-     */
-    'user_model' => null,
 
     /*
      * Where to redirect after a quick login. null = config('fortify.home') ?? '/'.
@@ -96,8 +92,10 @@ across guards are listed once.
 ### No buttons?
 
 - No user holds the role yet: assign it to one, for example in a seeder.
-- The user model does not use spatie's `HasRoles` trait, or the configured
-  `guard` has no Eloquent user model.
+- The user model does not use spatie's `HasRoles` trait.
+- The configured `guard` does not exist, cannot log a user in (token guards, for
+  example), or has no Eloquent user model. A custom user provider must declare
+  its `model` in `config/auth.php`.
 - Spatie's teams feature is enabled: it is not supported.
 
 ### Inertia React component

@@ -28,7 +28,8 @@ final class QuickLogin
      */
     public static function roles(): array
     {
-        $assignments = self::assignments();
+        $target = LoginTarget::resolve();
+        $assignments = $target === null ? null : self::assignments($target);
 
         if ($assignments === null) {
             return [];
@@ -59,42 +60,49 @@ final class QuickLogin
     }
 
     /**
-     * The representative user of a quick-login role, or null when the name is
-     * not a quick-login role.
+     * Log in as the representative user of a quick-login role. False when the
+     * name is not a quick-login role.
      *
      * @internal
      */
-    public static function userFor(string $role): (Model&Authenticatable)|null
+    public static function loginAs(string $role): bool
     {
-        $assignments = self::assignments();
-        $user = self::newUser();
+        $target = LoginTarget::resolve();
+        $assignments = $target === null ? null : self::assignments($target);
 
-        if ($assignments === null || $user === null) {
-            return null;
+        if ($target === null || $assignments === null) {
+            return false;
         }
 
         $assignments->where($assignments->getModel()->qualifyColumn('name'), $role)
             ->select($assignments->qualifyPivotColumn($assignments->getForeignPivotKeyName()));
 
-        /** @var (Model&Authenticatable)|null */
-        return $user->newQuery()
-            ->whereIn($user->getQualifiedKeyName(), $assignments->getQuery())
-            ->orderBy($user->getQualifiedKeyName())
+        /** @var (Model&Authenticatable)|null $user */
+        $user = $target->user->newQuery()
+            ->whereIn($target->user->getQualifiedKeyName(), $assignments->getQuery())
+            ->orderBy($target->user->getQualifiedKeyName())
             ->first();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $target->login($user);
+
+        return true;
     }
 
     /**
-     * The user model of the guard being logged into, unless configured
-     * explicitly. Null when that guard's provider has no model.
+     * The user model of the login target. Null when the guard being logged into
+     * does not exist, cannot log a user in, or has no user model.
      *
      * @return class-string<Model>|null
      */
     public static function userModel(): ?string
     {
-        $guard = config('quick-login.guard') ?? config('auth.defaults.guard');
-        $provider = config("auth.guards.{$guard}.provider");
+        $target = LoginTarget::resolve();
 
-        return config('quick-login.user_model') ?? config("auth.providers.{$provider}.model");
+        return $target === null ? null : $target->user::class;
     }
 
     public static function redirectTo(): string
@@ -109,11 +117,11 @@ final class QuickLogin
      *
      * @return MorphToMany<Model, Model>|null
      */
-    private static function assignments(): ?MorphToMany
+    private static function assignments(LoginTarget $target): ?MorphToMany
     {
-        $user = self::newUser();
+        $user = $target->user;
 
-        if ($user === null || ! method_exists($user, 'roles')) {
+        if (! method_exists($user, 'roles')) {
             return null;
         }
 
@@ -136,18 +144,5 @@ final class QuickLogin
             ->whereNotIn($role->qualifyColumn('name'), config('quick-login.exclude', []));
 
         return $assignments;
-    }
-
-    private static function newUser(): (Model&Authenticatable)|null
-    {
-        $userModel = self::userModel();
-
-        if ($userModel === null || ! class_exists($userModel)) {
-            return null;
-        }
-
-        $user = new $userModel;
-
-        return $user instanceof Authenticatable ? $user : null;
     }
 }

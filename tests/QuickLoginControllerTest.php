@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Auth;
 use Scrapkit\QuickLogin\Tests\TestSupport\Admin;
+use Scrapkit\QuickLogin\Tests\TestSupport\User;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -68,6 +69,21 @@ it('uses the user model of the configured guard', function () {
 
     expect(Auth::guard('admin')->user())->toBeInstanceOf(Admin::class)
         ->and(Auth::guard('admin')->id())->toBe($admin->id);
+});
+
+it('ignores a leftover user_model and stays logged in as the same user', function () {
+    config()->set('quick-login.user_model', Admin::class);
+    $user = createUser();
+    $user->assignRole('admin');
+
+    $this->post('/quick-login/admin')->assertRedirect('/');
+    // Forget the resolved user, so the guard reads it back from the session as
+    // the next request would.
+    Auth::forgetGuards();
+
+    expect(auth()->user())->toBeInstanceOf(User::class)
+        ->not->toBeInstanceOf(Admin::class)
+        ->and(auth()->id())->toBe($user->id);
 });
 
 it('returns 404 for an excluded role', function () {
