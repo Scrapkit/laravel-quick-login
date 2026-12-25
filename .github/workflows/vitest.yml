@@ -1,0 +1,21 @@
+name: Vitest
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - '**.ts'
+      - '**.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vitest.config.js'
+      - '.github/workflows/vitest.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  vitest:
+    uses: Scrapkit/ci-pipeline/.github/workflows/vitest.yml@v2
