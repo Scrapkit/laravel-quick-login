@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `useQuickLogin` hook, published to `resources/js/hooks/use-quick-login.ts`. It
+  holds the React component's behaviour, so you can update it with
+  `--tag="quick-login-hook" --force` without overwriting your markup.
+
+### Changed
+
+- The `quick-login-components` tag publishes two files: the component, now only
+  markup, and the hook it uses. Components you have already published keep
+  working. To move one to the hook, publish the tag again with `--force`, which
+  overwrites your copy, then restore your edits.
+
 ## [2.1.0] - 2026-12-22
 
 The React component is copied into your app when published: to get its changes,

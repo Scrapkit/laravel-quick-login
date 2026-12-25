@@ -11,6 +11,7 @@ use Spatie\Permission\Models\Role;
 uses(TestCase::class)->in(
     'ArchTest.php',
     'LoginTargetTest.php',
+    'PublishTest.php',
     'QuickLoginControllerTest.php',
     'RolesTest.php',
     'SharedPropsTest.php',
