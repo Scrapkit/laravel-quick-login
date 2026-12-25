@@ -123,9 +123,15 @@ app:
 php artisan vendor:publish --tag="quick-login-components"
 ```
 
-This copies `resources/js/components/quick-login.tsx` into your application —
-it uses your own `@/components/ui/button` — so you can drop it into the login
-page:
+This copies two files into your application:
+
+- `resources/js/components/quick-login.tsx`: the markup, using your own
+  `@/components/ui/button`. Edit it as you like.
+- `resources/js/hooks/use-quick-login.ts`: the behaviour, a `useQuickLogin` hook
+  that reads the roles, logs in and ignores clicks while a login is running.
+  Leave it as it is, so that you can update it.
+
+Drop the component into the login page:
 
 ```tsx
 import QuickLogin from '@/components/quick-login';
@@ -142,6 +148,37 @@ The buttons sit under a "Quick login (dev)" label. Pass `label` to change it:
 
 The component renders nothing when the package is disabled or removed, so it
 is safe to keep in the page.
+
+#### Updating
+
+After updating the package, publish the hook again. This does not touch your
+markup:
+
+```bash
+php artisan vendor:publish --tag="quick-login-hook" --force
+```
+
+Using `--force` with `quick-login-components` overwrites both files, your markup
+included.
+
+If you published the component before the hook existed, it keeps working as it
+is. To move to the hook, publish `quick-login-components` with `--force`, then
+restore your edits to the markup.
+
+#### Your own markup
+
+To write a component from scratch, publish only `quick-login-hook` and use the
+hook directly:
+
+```tsx
+import { useQuickLogin } from '@/hooks/use-quick-login';
+
+const { roles, pendingRole, logInAs } = useQuickLogin();
+```
+
+`roles` is empty when the package is disabled or removed, `pendingRole` is the
+name of the role being logged in as, or null, and `logInAs(role)` starts the
+login.
 
 ### Other stacks
 
