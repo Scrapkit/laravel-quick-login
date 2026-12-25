@@ -214,6 +214,13 @@ locally, refresh the cache (`php artisan route:clear`) after toggling it.
 composer test
 ```
 
+The React hook has its own tests:
+
+```bash
+npm ci
+npm test
+```
+
 ## Changelog
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
