@@ -3,11 +3,11 @@
 namespace Scrapkit\QuickLogin;
 
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
 final class QuickLogin
 {
@@ -48,7 +48,7 @@ final class QuickLogin
         $columns = [$role->qualifyColumn('name')];
         $rankColumn = config('permission-hierarchy.column', 'hierarchy_rank');
 
-        if (Schema::hasColumn($role->getTable(), $rankColumn)) {
+        if ($role->getConnection()->getSchemaBuilder()->hasColumn($role->getTable(), $rankColumn)) {
             array_unshift($columns, $role->qualifyColumn($rankColumn));
         }
 
@@ -152,7 +152,12 @@ final class QuickLogin
 
         $role = $assignments->getModel();
 
-        if (! Schema::hasTable($role->getTable())) {
+        // Listing and login query users and roles together.
+        if (! self::shareDatabase($user->getConnection(), $role->getConnection())) {
+            return null;
+        }
+
+        if (! $role->getConnection()->getSchemaBuilder()->hasTable($role->getTable())) {
             return null;
         }
 
@@ -162,5 +167,24 @@ final class QuickLogin
             ->whereNotIn($role->qualifyColumn('name'), config('quick-login.exclude', []));
 
         return $assignments;
+    }
+
+    /**
+     * Whether two connections, possibly with different names, reach the same
+     * tables.
+     */
+    private static function shareDatabase(Connection $first, Connection $second): bool
+    {
+        if ($first->getName() === $second->getName()) {
+            return true;
+        }
+
+        foreach (['driver', 'host', 'port', 'unix_socket', 'database', 'search_path', 'prefix'] as $option) {
+            if ($first->getConfig($option) !== $second->getConfig($option)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

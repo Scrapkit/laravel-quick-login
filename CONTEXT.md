@@ -19,3 +19,7 @@ _Avoid_: Default user, test user
 **Login target**:
 The guard being logged into, together with the kind of user that guard authenticates. It does not depend on the page the roles are offered on.
 _Avoid_: Auth config
+
+**Role source**:
+Where the application records which users hold which roles. It knows the roles that are held and who holds them, not which are excluded or who represents them.
+_Avoid_: Driver, provider
