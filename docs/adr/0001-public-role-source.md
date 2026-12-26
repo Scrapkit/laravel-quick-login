@@ -4,7 +4,7 @@ status: accepted
 
 # Applications can supply their own role source
 
-Quick login must not depend on spatie/laravel-permission: applications also keep roles in other packages, in their own relations or in a column of the users table. We will read roles through a role source, with an adapter for the `roles()` relation (the default) and one for a column, and make that interface public so that applications can write their own. Until this is built, roles are read from the `roles()` relation only.
+Quick login must not depend on spatie/laravel-permission: applications also keep roles in other packages, in their own relations or in a column of the users table. We read roles through a role source, with an adapter for the `roles()` relation (the default) and one for a column, and that interface is public so that applications can write their own.
 
 A role source does only two things: it names the held roles, in order, and narrows a query of users to the holders of a role. Exclusions and the choice of the representative user stay in the package, so that no adapter can get them wrong.
 

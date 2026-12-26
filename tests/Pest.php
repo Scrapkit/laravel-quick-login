@@ -15,6 +15,7 @@ uses(TestCase::class)->in(
     'PublishTest.php',
     'QuickLoginControllerTest.php',
     'QuickLoginRolesTest.php',
+    'RoleSourcesTest.php',
     'RolesTest.php',
     'SharedPropsTest.php',
 );

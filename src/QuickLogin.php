@@ -19,8 +19,8 @@ final class QuickLogin
     }
 
     /**
-     * The quick-login roles, best ranked first. Empty when quick login is
-     * disabled or its route is not registered.
+     * The quick-login roles, in the order of the role source. Empty when quick
+     * login is disabled or its route is not registered.
      *
      * @return list<array{name: string, url: string}>
      */
@@ -42,7 +42,7 @@ final class QuickLogin
         return array_map(fn (string $name): array => [
             'name' => $name,
             'url' => route($routeName, ['role' => $name]),
-        ], (new QuickLoginRoles($target))->names());
+        ], QuickLoginRoles::for($target)->names());
     }
 
     /**
@@ -59,7 +59,7 @@ final class QuickLogin
             return false;
         }
 
-        $user = (new QuickLoginRoles($target))->representativeUser($role);
+        $user = QuickLoginRoles::for($target)->representativeUser($role);
 
         if ($user === null) {
             return false;
