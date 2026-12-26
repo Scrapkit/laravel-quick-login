@@ -5,7 +5,7 @@ use Scrapkit\QuickLogin\QuickLoginRoles;
 
 function quickLoginRoles(): QuickLoginRoles
 {
-    return new QuickLoginRoles(LoginTarget::resolve());
+    return QuickLoginRoles::for(LoginTarget::resolve());
 }
 
 it('has one representative user for every role it names', function () {

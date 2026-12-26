@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useQuickLogin` hook, published to `resources/js/hooks/use-quick-login.ts`. It
   holds the React component's behaviour, so you can update it with
   `--tag="quick-login-hook" --force` without overwriting your markup.
+- Roles no longer have to come from spatie/laravel-permission. The default reads
+  any many-to-many `roles()` relation, including a `belongsToMany` of your own.
+  Set the new `role_source` config to `ColumnRoleSource` to read a column of the
+  users table (`role_column`), or to your own class implementing `RoleSource`.
 
 ### Changed
 
@@ -19,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   markup, and the hook it uses. Components you have already published keep
   working. To move one to the hook, publish the tag again with `--force`, which
   overwrites your copy, then restore your edits.
+- spatie/laravel-permission is now suggested instead of required. If your app uses
+  it but does not list it in its own `composer.json`, run
+  `composer require spatie/laravel-permission` before updating.
+- `exclude` ignores case on every database. Previously that depended on the
+  database.
 
 ### Fixed
 

@@ -29,8 +29,22 @@ return [
 
     /*
      * Role names ruled out of quick login: no button, and their URL returns 404.
+     * Case is ignored.
      */
     'exclude' => [],
+
+    /*
+     * Where the roles are read from: a class that implements
+     * Scrapkit\QuickLogin\RoleSource. null = the roles() relation of the user
+     * model. For a column of the users table, use
+     * Scrapkit\QuickLogin\RoleSources\ColumnRoleSource::class.
+     */
+    'role_source' => null,
+
+    /*
+     * The column read by ColumnRoleSource.
+     */
+    'role_column' => 'role',
 
     'route' => [
         'path' => 'quick-login',
