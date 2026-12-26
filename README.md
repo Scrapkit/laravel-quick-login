@@ -112,6 +112,8 @@ the `admin` guard. If your own middleware changes the default guard, set
 - The configured `guard` does not exist, cannot log a user in (token guards, for
   example), or has no Eloquent user model. A custom user provider must declare
   its `model` in `config/auth.php`.
+- Users and roles are in different databases: any connection works, as long as
+  they share it.
 - Spatie's teams feature is enabled: it is not supported.
 
 ### Inertia React component

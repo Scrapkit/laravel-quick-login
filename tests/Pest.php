@@ -4,6 +4,7 @@ use Scrapkit\QuickLogin\Tests\TestCase;
 use Scrapkit\QuickLogin\Tests\TestSupport\DisabledTestCase;
 use Scrapkit\QuickLogin\Tests\TestSupport\EnvironmentEnabledTestCase;
 use Scrapkit\QuickLogin\Tests\TestSupport\NoMigrationsTestCase;
+use Scrapkit\QuickLogin\Tests\TestSupport\SecondConnectionTestCase;
 use Scrapkit\QuickLogin\Tests\TestSupport\User;
 use Scrapkit\QuickLogin\Tests\TestSupport\WithHierarchyTestCase;
 use Spatie\Permission\Models\Role;
@@ -20,6 +21,7 @@ uses(DisabledTestCase::class)->in('DisabledTest.php');
 uses(EnvironmentEnabledTestCase::class)->in('EnvironmentGateTest.php');
 uses(WithHierarchyTestCase::class)->in('RolesHierarchyTest.php');
 uses(NoMigrationsTestCase::class)->in('RolesNoDatabaseTest.php');
+uses(SecondConnectionTestCase::class)->in('ConnectionsTest.php');
 
 function createUser(array $attributes = []): User
 {

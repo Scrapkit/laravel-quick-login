@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   working. To move one to the hook, publish the tag again with `--force`, which
   overwrites your copy, then restore your edits.
 
+### Fixed
+
+- No roles were offered, and logging in returned 404, when users and roles were
+  on a database connection other than the default.
+- When users and roles are in different databases, `QuickLogin::roles()` or
+  logging in threw a query exception. That setup is not supported: no roles are
+  offered now.
+
 ## [2.1.0] - 2026-12-22
 
 The React component is copied into your app when published: to get its changes,
